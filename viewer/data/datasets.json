@@ -1,0 +1,18 @@
+{
+ "default": "2025-06-24",
+ "datasets": [
+  {
+   "id": "2025-06-24",
+   "dir": "2025-06-24",
+   "date": "2025-06-24",
+   "label": "Jun 24, 2025",
+   "source": {
+    "type": "arcgis-imageserver",
+    "label": "City ArcGIS image service",
+    "url": "https://tiledimageservices.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Raleigh_Urban_Heat_and_Wind_Simulation_2025_June25/ImageServer",
+    "level": 3,
+    "windLevel": 2
+   }
+  }
+ ]
+}

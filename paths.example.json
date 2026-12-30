@@ -1,0 +1,9 @@
+{
+  "default_run": "2025-06-24",
+  "runs": {
+    "2025-06-24": {
+      "nc_dir": "D:\\path\\to\\model_run_2025-06-24",
+      "tif_dir": "D:\\path\\to\\model_run_2025-06-24_output"
+    }
+  }
+}

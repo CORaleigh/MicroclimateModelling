@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat 3D View</title>
+<link rel="stylesheet" href="https://js.arcgis.com/4.31/esri/themes/dark/main.css">
+<link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body class="view3d">
+<div id="view" aria-label="3D scene of modelled heat"></div>
+
+<div id="loader" role="status" aria-live="polite">
+  <div class="loader-card">
+    <div class="loader-title">Urban Heat 3D</div>
+    <div class="loader-msg" id="loader-msg">Loading model frames…</div>
+    <div class="bar"><div id="loader-bar"></div></div>
+    <div class="loader-actions" id="loader-actions" hidden>
+      <button class="btn btn-primary" id="btn-signin">Sign in with City ArcGIS</button>
+      <button class="link" id="btn-local">Use local copy</button>
+    </div>
+  </div>
+</div>
+
+<aside id="panel" class="card">
+  <header class="panel-head">
+    <div>
+      <h1>Urban Heat 3D <span class="proto-badge" title="Prototype: not for operational or public use">Prototype</span></h1>
+      <p class="sub" id="subtitle">Joules model · 2.5 m above ground</p>
+      <p class="sub source-note" id="source-note" hidden></p>
+    </div>
+    <div class="head-actions">
+      <button class="icon-btn" id="btn-collapse" title="Collapse panel" aria-label="Collapse panel" aria-expanded="true">
+        <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="panel-body">
+    <section id="date-sec" hidden>
+      <div class="label">Model date</div>
+      <div class="seg seg-sm" id="seg-date" role="radiogroup" aria-label="Model date"></div>
+    </section>
+
+    <section>
+      <div class="label">Variable</div>
+      <div class="seg" id="seg-var" role="radiogroup" aria-label="Variable"></div>
+      <p class="desc" id="var-desc"></p>
+    </section>
+
+    <section>
+      <div class="label">Color</div>
+      <div class="seg seg-sm" id="seg-mode" role="radiogroup" aria-label="Color mode">
+        <button data-mode="continuous">Continuous</button>
+        <button data-mode="categories">Risk categories</button>
+      </div>
+      <div id="ramp" class="ramp" style="margin-top:10px"></div>
+      <div id="ramp-ticks" class="ramp-ticks"></div>
+      <div id="cat-list" class="cat-list"></div>
+    </section>
+
+    <section>
+      <div class="label">Layers</div>
+      <label class="slider-row">
+        <span>Heat opacity</span>
+        <input type="range" id="opacity" min="0.1" max="1" step="0.05">
+        <output id="opacity-out"></output>
+      </label>
+      <label class="check"><input type="checkbox" id="chk-buildings"> 3D buildings (sketch)</label>
+      <label class="check"><input type="checkbox" id="chk-impervious"> Impervious surfaces</label>
+      <label class="check"><input type="checkbox" id="chk-city"> City limits outline</label>
+      <label class="check"><input type="checkbox" id="chk-shadows"> Sun shadows for the selected time</label>
+      <div class="trees-row">
+        <button class="btn" id="btn-trees">Load 3D trees</button>
+        <span class="muted small" id="trees-status">Requires City ArcGIS sign-in</span>
+      </div>
+    </section>
+
+    <footer class="panel-foot">
+      <span>Hover the ground to read values</span>
+      <a class="link" id="link-2d" href="index.html">2D map</a>
+    </footer>
+  </div>
+</aside>
+
+<div id="timebar" class="card tb3d">
+  <div class="tb-controls">
+    <button class="icon-btn" id="btn-prev" title="Previous snapshot" aria-label="Previous snapshot">
+      <svg viewBox="0 0 24 24"><path d="M6 5v14M18 6l-9 6 9 6z"/></svg>
+    </button>
+    <button class="play" id="btn-play" title="Play / pause (Space)" aria-label="Play">
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+    </button>
+    <button class="icon-btn" id="btn-next" title="Next snapshot" aria-label="Next snapshot">
+      <svg viewBox="0 0 24 24"><path d="M18 5v14M6 6l9 6-9 6z"/></svg>
+    </button>
+  </div>
+  <div class="tb-readout">
+    <div class="tb-time" id="time-label">–</div>
+    <div class="tb-badge" id="time-badge">–</div>
+  </div>
+  <div class="tb-scrub">
+    <input type="range" id="time-range" step="0.05" aria-label="Time of day">
+    <div id="ticks" class="ticks"></div>
+  </div>
+  <div class="tb-opts">
+    <label class="speed">
+      <span class="muted small">Speed</span>
+      <select id="speed" aria-label="Playback speed">
+        <option value="0.5">½ hr/s</option>
+        <option value="1" selected>1 hr/s</option>
+        <option value="2">2 hr/s</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<div id="tip" hidden></div>
+
+<!-- proj4 and lerc must load before the ArcGIS SDK's AMD loader. -->
+<script src="https://unpkg.com/proj4@2.12.1/dist/proj4.js" crossorigin=""></script>
+<script src="https://unpkg.com/lerc@4.0.4/LercDecode.min.js" crossorigin=""></script>
+<script src="heatcore.js?v=6"></script>
+<script src="config.js?v=3"></script>
+<script src="livesource.js?v=2"></script>
+<script src="https://js.arcgis.com/4.31/"></script>
+<script src="app3d.js?v=10"></script>
+</body>
+</html>

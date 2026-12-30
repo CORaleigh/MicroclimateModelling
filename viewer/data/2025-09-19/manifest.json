@@ -1,0 +1,421 @@
+{
+ "title": "GRASP urban heat model, 2.5 m above ground",
+ "date": "2025-09-19",
+ "grid": {
+  "width": 1634,
+  "height": 1498,
+  "crs": "EPSG:3857",
+  "west": -8777817.288495228,
+  "north": 4293634.966920075,
+  "res": 24.66351605231684,
+  "pixel_area_km2": 0.0004,
+  "ground_res_m": 20.0
+ },
+ "bounds_latlon": [
+  [
+   35.68007507025166,
+   -78.85247431463837
+  ],
+  [
+   35.94920979589174,
+   -78.49045159119343
+  ]
+ ],
+ "scale": 0.01,
+ "nodata": 65535,
+ "times": [
+  {
+   "hour": 3,
+   "valid_time": "2025-09-19 03:00 ET"
+  },
+  {
+   "hour": 7,
+   "valid_time": "2025-09-19 07:00 ET"
+  },
+  {
+   "hour": 11,
+   "valid_time": "2025-09-19 11:00 ET"
+  },
+  {
+   "hour": 15,
+   "valid_time": "2025-09-19 15:00 ET"
+  },
+  {
+   "hour": 19,
+   "valid_time": "2025-09-19 19:00 ET"
+  }
+ ],
+ "variables": {
+  "temperature": {
+   "label": "Air temperature",
+   "units": "°F",
+   "files": [
+    "temperature_03.bin",
+    "temperature_07.bin",
+    "temperature_11.bin",
+    "temperature_15.bin",
+    "temperature_19.bin"
+   ],
+   "stats": [
+    {
+     "min": 63.28,
+     "max": 70.0,
+     "mean": 69.4,
+     "p95": 70.0,
+     "valid_cells": 2086258
+    },
+    {
+     "min": 60.11,
+     "max": 69.0,
+     "mean": 68.09,
+     "p95": 69.0,
+     "valid_cells": 2086258
+    },
+    {
+     "min": 78.09,
+     "max": 119.01,
+     "mean": 80.94,
+     "p95": 85.36,
+     "valid_cells": 2086258
+    },
+    {
+     "min": 85.09,
+     "max": 137.84,
+     "mean": 88.3,
+     "p95": 93.16,
+     "valid_cells": 2086258
+    },
+    {
+     "min": 76.74,
+     "max": 85.0,
+     "mean": 84.27,
+     "p95": 85.0,
+     "valid_cells": 2086258
+    }
+   ],
+   "domain": [
+    63,
+    103
+   ],
+   "stats_city": [
+    {
+     "min": 63.28,
+     "max": 70.0,
+     "mean": 69.49,
+     "p95": 70.0,
+     "p999": 70.0,
+     "valid_cells": 958966
+    },
+    {
+     "min": 60.11,
+     "max": 69.0,
+     "mean": 68.44,
+     "p95": 69.0,
+     "p999": 69.0,
+     "valid_cells": 958966
+    },
+    {
+     "min": 78.09,
+     "max": 119.01,
+     "mean": 81.26,
+     "p95": 85.68,
+     "p999": 90.06,
+     "valid_cells": 958966
+    },
+    {
+     "min": 85.64,
+     "max": 137.84,
+     "mean": 88.64,
+     "p95": 93.5,
+     "p999": 98.09,
+     "valid_cells": 958966
+    },
+    {
+     "min": 76.74,
+     "max": 85.0,
+     "mean": 84.62,
+     "p95": 85.0,
+     "p999": 85.0,
+     "valid_cells": 958966
+    }
+   ],
+   "domain_own": [
+    63,
+    95
+   ]
+  },
+  "heat_index": {
+   "label": "Heat index",
+   "units": "°F",
+   "files": [
+    "heat_index_03.bin",
+    "heat_index_07.bin",
+    "heat_index_11.bin",
+    "heat_index_15.bin",
+    "heat_index_19.bin"
+   ],
+   "stats": [
+    {
+     "min": 63.28,
+     "max": 70.0,
+     "mean": 69.4,
+     "p95": 70.0,
+     "valid_cells": 2086258
+    },
+    {
+     "min": 60.11,
+     "max": 69.0,
+     "mean": 68.09,
+     "p95": 69.0,
+     "valid_cells": 2086258
+    },
+    {
+     "min": 78.09,
+     "max": 119.01,
+     "mean": 82.35,
+     "p95": 88.28,
+     "valid_cells": 2086258
+    },
+    {
+     "min": 86.25,
+     "max": 137.84,
+     "mean": 89.07,
+     "p95": 93.29,
+     "valid_cells": 2086258
+    },
+    {
+     "min": 76.75,
+     "max": 88.88,
+     "mean": 84.63,
+     "p95": 85.98,
+     "valid_cells": 2086258
+    }
+   ],
+   "domain": [
+    63,
+    115
+   ],
+   "stats_city": [
+    {
+     "min": 63.28,
+     "max": 70.0,
+     "mean": 69.49,
+     "p95": 70.0,
+     "p999": 70.0,
+     "valid_cells": 958966
+    },
+    {
+     "min": 60.11,
+     "max": 69.0,
+     "mean": 68.44,
+     "p95": 69.0,
+     "p999": 69.0,
+     "valid_cells": 958966
+    },
+    {
+     "min": 78.09,
+     "max": 119.01,
+     "mean": 82.86,
+     "p95": 88.62,
+     "p999": 93.25,
+     "valid_cells": 958966
+    },
+    {
+     "min": 86.49,
+     "max": 137.84,
+     "mean": 89.41,
+     "p95": 93.59,
+     "p999": 98.18,
+     "valid_cells": 958966
+    },
+    {
+     "min": 76.75,
+     "max": 88.71,
+     "mean": 84.73,
+     "p95": 85.74,
+     "p999": 87.03,
+     "valid_cells": 958966
+    }
+   ],
+   "domain_own": [
+    63,
+    95
+   ]
+  },
+  "wbgt": {
+   "label": "Wet bulb globe temperature",
+   "units": "°F",
+   "files": [
+    "wbgt_03.bin",
+    "wbgt_07.bin",
+    "wbgt_11.bin",
+    "wbgt_15.bin",
+    "wbgt_19.bin"
+   ],
+   "stats": [
+    {
+     "min": 61.53,
+     "max": 68.63,
+     "mean": 66.59,
+     "p95": 67.63,
+     "valid_cells": 2086258
+    },
+    {
+     "min": 58.33,
+     "max": 67.04,
+     "mean": 64.94,
+     "p95": 66.07,
+     "valid_cells": 2086258
+    },
+    {
+     "min": 73.14,
+     "max": 101.0,
+     "mean": 76.62,
+     "p95": 81.06,
+     "valid_cells": 2086258
+    },
+    {
+     "min": 76.71,
+     "max": 110.45,
+     "mean": 80.79,
+     "p95": 86.05,
+     "valid_cells": 2086258
+    },
+    {
+     "min": 70.24,
+     "max": 79.66,
+     "mean": 75.21,
+     "p95": 76.77,
+     "valid_cells": 2086258
+    }
+   ],
+   "domain": [
+    61,
+    98
+   ],
+   "stats_city": [
+    {
+     "min": 61.53,
+     "max": 68.63,
+     "mean": 66.86,
+     "p95": 67.72,
+     "p999": 67.89,
+     "valid_cells": 958966
+    },
+    {
+     "min": 58.33,
+     "max": 67.04,
+     "mean": 65.21,
+     "p95": 66.12,
+     "p999": 66.37,
+     "valid_cells": 958966
+    },
+    {
+     "min": 73.37,
+     "max": 101.0,
+     "mean": 76.92,
+     "p95": 81.21,
+     "p999": 84.1,
+     "valid_cells": 958966
+    },
+    {
+     "min": 76.94,
+     "max": 110.45,
+     "mean": 81.31,
+     "p95": 86.44,
+     "p999": 89.72,
+     "valid_cells": 958966
+    },
+    {
+     "min": 70.24,
+     "max": 79.66,
+     "mean": 75.23,
+     "p95": 76.58,
+     "p999": 77.75,
+     "valid_cells": 958966
+    }
+   ],
+   "domain_own": [
+    61,
+    87
+   ]
+  }
+ },
+ "wind": {
+  "width": 327,
+  "height": 300,
+  "west": -8777817.288495228,
+  "north": 4293634.966920075,
+  "res": 123.3175802615842,
+  "height_m": 2.5,
+  "units": "mph",
+  "scale": 0.01,
+  "nodata": -32768,
+  "files": [
+   "wind_03.bin",
+   "wind_07.bin",
+   "wind_11.bin",
+   "wind_15.bin",
+   "wind_19.bin"
+  ],
+  "stats": [
+   {
+    "mean": 1.24,
+    "median": 1.09,
+    "p99": 3.18,
+    "max": 4.15
+   },
+   {
+    "mean": 1.45,
+    "median": 1.32,
+    "p99": 3.25,
+    "max": 4.28
+   },
+   {
+    "mean": 0.95,
+    "median": 0.8,
+    "p99": 3.0,
+    "max": 6.93
+   },
+   {
+    "mean": 0.95,
+    "median": 0.76,
+    "p99": 3.1,
+    "max": 7.88
+   },
+   {
+    "mean": 1.23,
+    "median": 1.18,
+    "p99": 2.93,
+    "max": 6.13
+   }
+  ]
+ },
+ "city": {
+  "mask": "../citymask.bin",
+  "outline": "../city_limits.json",
+  "source": "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Updated_City_Limits/FeatureServer/165"
+ },
+ "layers": {
+  "buildings": [
+   {
+    "url": "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Building_Footprints/FeatureServer/0",
+    "where": "1=1"
+   }
+  ],
+  "impervious": [
+   {
+    "url": "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Roads/FeatureServer/0",
+    "where": "IMPERVIOUS = 'YES'"
+   },
+   {
+    "url": "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Miscellaneous_Planimetric_Features/FeatureServer/0",
+    "where": "IMPERVIOUS = 'YES'"
+   },
+   {
+    "url": "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Parking_Planimetrics/FeatureServer/0",
+    "where": "IMPERVIOUS = 'YES'"
+   }
+  ]
+ }
+}

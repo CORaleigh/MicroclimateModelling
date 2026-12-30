@@ -1,0 +1,49 @@
+# ---------------------------------------------------------------------------
+# Secrets and credentials
+# ---------------------------------------------------------------------------
+# Local HTTPS certificate and PRIVATE KEY created by serve_https.py.
+.devcert/
+*.key
+*.pem
+*.pfx
+*.p12
+*.crt
+
+# Environment / credential files (none exist yet; keep it that way).
+.env
+.env.*
+!.env.example
+*.secret
+*secrets*.json
+credentials.json
+
+# Machine-specific folder locations (internal drive paths). Committed template:
+# paths.example.json.
+paths.local.json
+
+# ArcGIS sign-in tokens must never be saved in files. The viewer gets them at
+# runtime from the user's City ArcGIS sign-in (see viewer/config.js).
+*token*.txt
+
+# ---------------------------------------------------------------------------
+# Model data (non-public, large, regenerable with the build_viewer_*.py scripts)
+# ---------------------------------------------------------------------------
+# ~146 MB of frames derived from the City's model runs. The June 24 run is
+# only available to signed-in City users, so its local copy stays local too.
+viewer/data/**/*.bin
+*.nc
+*.tif
+*.tif.aux.xml
+*.ovr
+
+# ---------------------------------------------------------------------------
+# Local tool state
+# ---------------------------------------------------------------------------
+.claude/
+.vscode/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+Thumbs.db
+desktop.ini
+.DS_Store

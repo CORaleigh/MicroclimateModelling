@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Signing in…</title>
+</head>
+<body>
+<p>Signing in…</p>
+<script>
+  /* OAuth popup callback for the ArcGIS Maps SDK IdentityManager: hands the
+   * sign-in response back to the viewer window, then closes. */
+  (function () {
+    var w = window.opener;
+    if (!w) { window.close(); return; }
+    if (location.hash) {
+      var kernel = typeof w.require === 'function' && w.require('esri/kernel');
+      if (kernel && kernel.id) kernel.id.setOAuthResponseHash(location.hash);
+      else w.dispatchEvent(new CustomEvent('arcgis:auth:hash', { detail: location.hash }));
+    } else if (location.search) {
+      w.dispatchEvent(new CustomEvent('arcgis:auth:location:search', { detail: location.search }));
+    }
+    window.close();
+  })();
+</script>
+</body>
+</html>
