@@ -31,6 +31,9 @@ paths.local.json
 # ~146 MB of frames derived from the City's model runs. The June 24 run is
 # only available to signed-in City users, so its local copy stays local too.
 viewer/data/**/*.bin
+# Exception: the city-limits raster mask (boundary pixels only, no model
+# output). The live viewer needs it, including on the GitHub Pages site.
+!viewer/data/citymask.bin
 *.nc
 *.tif
 *.tif.aux.xml
