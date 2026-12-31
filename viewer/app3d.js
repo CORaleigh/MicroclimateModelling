@@ -23,7 +23,7 @@ require([
   const $ = (s) => document.querySelector(s);
 
   const state = {
-    dataset: null, variable: 'heat_index', T: 15, mode: 'continuous', opacity: 0.75, playing: false, speed: 1,
+    dataset: null, variable: 'temperature', T: 15, mode: 'continuous', opacity: 0.75, playing: false, speed: 1,
     buildings: true, impervious: true, city: true, shadows: true,
   };
   let M, W, H, HOURS, H0, HN, cityMask = null, cityRings = null;
@@ -91,7 +91,7 @@ require([
   // ---------- live source (secured ArcGIS image service) ----------
   function liveSource() {
     const s = DS && DS.source;
-    return s && s.type === 'arcgis-imageserver' && !state.local && window.HeatLive ? s : null;
+    return s && s.type === 'arcgis-imageserver' && window.HeatLive ? s : null;
   }
   async function loadLive() {
     const msg = $('#loader-msg');
@@ -112,29 +112,15 @@ require([
     // The 3D view has no wind layer: read the heat variables only.
     const res = await window.HeatLive.loadWithUi(liveSource(), { ...M, wind: null }, VAR_ORDER, CFG, {
       msg, bar: $('#loader-bar'), actions: $('#loader-actions'),
-      primary: $('#btn-signin'), local: $('#btn-local'),
-      datasetLabel: DS.label, onLocal: () => setLocal(true),
+      primary: $('#btn-signin'), datasetLabel: DS.label,
     });
     Object.assign(data, res.data);
   }
-  function setLocal(on) {
-    state.local = on;
-    history.replaceState(null, '', `#${hashString()}`);
-    location.reload();
-  }
   function sourceNote() {
-    const el = $('#source-note'), s = DS && DS.source;
+    const el = $('#source-note'), s = liveSource();
     if (!el || !s) return;
     el.hidden = false;
-    const live = !!liveSource();
-    el.append(live ? `Data: ${s.label} (live)` : 'Data: local copy · ');
-    if (!live) {
-      const b = document.createElement('button');
-      b.className = 'link';
-      b.textContent = `Use ${s.label}`;
-      b.onclick = () => setLocal(false);
-      el.append(b);
-    }
+    el.textContent = `Data: ${s.label} (live)`;
   }
 
   // ---------- heat raster ----------
@@ -302,13 +288,22 @@ require([
   }
 
   // ---------- trees (sign-in) ----------
+  /** Show the 3D trees by default when this tab is already signed in. */
+  async function autoLoadTrees() {
+    if (!CFG.treesUrl || !window.HeatLive) return;
+    try {
+      // Without a session, loading would open a sign-in popup, which browsers
+      // block unless it starts from a click: leave that to the button.
+      if (await window.HeatLive.hasSession(CFG.treesUrl, CFG)) await loadTrees();
+    } catch (e) { console.warn('Trees auto-load skipped', e); }
+  }
   async function loadTrees() {
     if (treesLayer) return;
     const status = $('#trees-status');
     // Same sign-in setup (OAuth popup, session) as the live image service, so
     // one sign-in covers both.
     await window.HeatLive.prepareSignIn(CFG);
-    status.textContent = 'Signing in…';
+    status.textContent = 'Loading 3D trees…';
     treesLayer = new SceneLayer({ url: CFG.treesUrl, title: '3D trees' });
     treesLayer.load().then(() => {
       view.map.add(treesLayer);
@@ -383,7 +378,7 @@ require([
     $('#link-2d').href = `index.html#${hashString()}`;
   }
   const hashString = () =>
-    `${state.dataset ? `d=${state.dataset}&` : ''}${state.local ? 'src=local&' : ''}v=${state.variable}&t=${state.T.toFixed(2)}&m=${state.mode}`;
+    `${state.dataset ? `d=${state.dataset}&` : ''}v=${state.variable}&t=${state.T.toFixed(2)}&m=${state.mode}`;
 
   // ---------- model date ----------
   function buildDateSeg() {
@@ -518,7 +513,6 @@ require([
   function readHash() {
     const p = new URLSearchParams(location.hash.slice(1));
     if (p.get('d')) state.dataset = p.get('d');
-    state.local = p.get('src') === 'local';
     if (VAR_ORDER.includes(p.get('v'))) state.variable = p.get('v');
     if (p.has('t') && isFinite(+p.get('t'))) state.T = +p.get('t');
     if (['continuous', 'categories'].includes(p.get('m'))) state.mode = p.get('m');
@@ -546,6 +540,7 @@ require([
     setVariable(state.variable);
     view.when(() => {
       updateSun();
+      autoLoadTrees();
       $('#loader').classList.add('done');
       setTimeout(() => $('#loader').remove(), 600);
     }, (e) => {

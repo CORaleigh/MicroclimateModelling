@@ -82,8 +82,18 @@
     const live = (c) => c && c.token && (!c.expires || c.expires > Date.now() + 60e3);
     const host = (u) => { try { return new URL(u).host.toLowerCase(); } catch (e) { return ''; } };
     const h = host(url), agol = /(^|\.)arcgis\.com$/.test(h);
-    return (IM.credentials || []).some((c) => live(c) &&
-      (host(c.server) === h || (agol && /(^|\.)arcgis\.com$/.test(host(c.server)))));
+    if ((IM.credentials || []).some((c) => live(c) &&
+      (host(c.server) === h || (agol && /(^|\.)arcgis\.com$/.test(host(c.server)))))) return true;
+    // Ask the SDK too: it never prompts here, and resolves only if it already
+    // holds (or can renew without the user) a credential for the resource.
+    for (const res of [url, cfg && cfg.portalUrl ? `${cfg.portalUrl.replace(/\/+$/, '')}/sharing` : null]) {
+      if (!res) continue;
+      try {
+        const c = await IM.checkSignInStatus(res);
+        if (live(c)) return true;
+      } catch (e) { /* not signed in for this resource */ }
+    }
+    return false;
   }
 
   /** Sign in (popup or dialog) if needed; resolves to a token for `url`. Call from a click. */
@@ -368,10 +378,11 @@
     /HTTP 40[13]\b|\((49[89]|40[13])\)|token/i.test((e && e.message) || '');
 
   /**
-   * Loader-screen flow shared by both viewers: sign in (asking with a button,
-   * because a sign-in popup must start from a click), load with progress, and
-   * on failure offer "Try again" or the local copy.
-   * ui = { msg, bar, actions, primary, local, datasetLabel, onLocal }
+   * Loader-screen flow shared by both viewers: if this browser tab already
+   * holds a valid sign-in, load straight away; otherwise ask with a button
+   * (a sign-in popup must start from a click). Load with progress, and on
+   * failure offer "Try again".
+   * ui = { msg, bar, actions, primary, datasetLabel }
    */
   async function loadWithUi(src, M, vars, cfg, ui) {
     const say = (t, err = false) => { ui.msg.textContent = t; ui.msg.classList.toggle('error', err); };
@@ -381,7 +392,6 @@
       ui.primary.disabled = false;
       ui.actions.hidden = false;
       ui.primary.onclick = () => { ui.actions.hidden = true; resolve(); };
-      ui.local.onclick = () => ui.onLocal();
     });
     const where = src.label || 'ArcGIS image service';
     let clicked = false;
@@ -404,8 +414,8 @@
         console.error(e);
         const aborted = /abort|cancel/i.test(`${e && (e.name || '')} ${e && (e.message || '')}`);
         if (!aborted && isAuthError(e)) await signOut();
-        await ask(aborted ? 'Sign-in was cancelled.\n\nTry again, or use the local copy.'
-          : `Could not load from the ${where}:\n${(e && e.message) || e}\n\nTry again, or use the local copy.`,
+        await ask(aborted ? 'Sign-in was cancelled.'
+          : `Could not load from the ${where}:\n${(e && e.message) || e}`,
         'Try again', true);
         clicked = true;
       }

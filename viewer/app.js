@@ -36,7 +36,7 @@
 
   // ---------- state ----------
   const state = {
-    dataset: null, variable: 'heat_index', T: 15, playing: false, speed: 1, smooth: true,
+    dataset: null, variable: 'temperature', T: 15, playing: false, speed: 1, smooth: true,
     mode: 'continuous', opacity: 0.8, basemap: 'dark', labels: true, crisp: false,
     theme: 'dark', pin: null, wind: true,
     fgBuildings: true, fgImpervious: false, fgOpacity: 0.8, cityLine: true,
@@ -203,10 +203,10 @@
   }
 
   // ---------- live source (secured ArcGIS image service) ----------
-  /** The selected date's live source, unless the user chose the local copy. */
+  /** The selected date's live source (dates without one use local frames). */
   function liveSource() {
     const s = DS && DS.source;
-    return s && s.type === 'arcgis-imageserver' && !state.local && window.HeatLive ? s : null;
+    return s && s.type === 'arcgis-imageserver' && window.HeatLive ? s : null;
   }
   async function loadCity() {
     if (!M.city) return;
@@ -233,8 +233,7 @@
     const src = liveSource();
     const res = await window.HeatLive.loadWithUi(src, M, VAR_ORDER, window.HEAT_CONFIG || {}, {
       msg, bar: $('#loader-bar'), actions: $('#loader-actions'),
-      primary: $('#btn-signin'), local: $('#btn-local'),
-      datasetLabel: DS.label, onLocal: () => setLocal(true),
+      primary: $('#btn-signin'), datasetLabel: DS.label,
     });
     Object.assign(data, res.data);
     windData = res.wind;
@@ -244,31 +243,12 @@
       if (cityMask) M.variables[v].stats_city = res.data[v].map((q) => window.HeatLive.frameStats(q, cityMask));
     }
   }
-  /** Switch between the live service and the local copy (reloads the frames). */
-  function setLocal(on) {
-    state.local = on;
-    const p = map ? hashParams() : new URLSearchParams(location.hash.slice(1));
-    if (on) p.set('src', 'local'); else p.delete('src');
-    clearTimeout(hashTimer);
-    history.replaceState(null, '', `#${p}`);
-    location.reload();
-  }
   function sourceNote() {
     const el = $('#source-note');
     if (!el) return;
-    const s = DS && DS.source;
-    el.innerHTML = '';
-    if (!s) { el.hidden = true; return; }
-    el.hidden = false;
-    const live = !!liveSource();
-    el.append(live ? `Data: ${s.label} (live)` : 'Data: local copy · ');
-    if (!live) {
-      const b = document.createElement('button');
-      b.className = 'link';
-      b.textContent = `Use ${s.label}`;
-      b.onclick = () => setLocal(false);
-      el.append(b);
-    }
+    const s = liveSource();
+    el.textContent = s ? `Data: ${s.label} (live)` : '';
+    el.hidden = !s;
   }
 
   // ---------- map ----------
@@ -1055,7 +1035,6 @@
       c: `${c.lat.toFixed(5)},${c.lng.toFixed(5)}`,
     });
     if (state.dataset) p.set('d', state.dataset);
-    if (state.local) p.set('src', 'local');
     if (state.pin) p.set('p', `${state.pin.lat.toFixed(5)},${state.pin.lng.toFixed(5)}`);
     return p;
   }
@@ -1065,7 +1044,7 @@
     hashTimer = setTimeout(() => {
       history.replaceState(null, '', `#${hashParams()}`);
       const l3 = document.getElementById('link-3d');
-      if (l3) l3.href = `3d.html#${state.dataset ? `d=${state.dataset}&` : ''}${state.local ? 'src=local&' : ''}v=${state.variable}&t=${state.T.toFixed(2)}&m=${state.mode}`;
+      if (l3) l3.href = `3d.html#${state.dataset ? `d=${state.dataset}&` : ''}v=${state.variable}&t=${state.T.toFixed(2)}&m=${state.mode}`;
     }, 250);
   }
 
@@ -1099,7 +1078,6 @@
   function readHash() {
     const p = new URLSearchParams(location.hash.slice(1));
     if (p.get('d')) state.dataset = p.get('d');
-    state.local = p.get('src') === 'local';
     if (VAR_ORDER.includes(p.get('v'))) state.variable = p.get('v');
     if (p.has('t') && isFinite(+p.get('t'))) state.T = +p.get('t');
     if (['continuous', 'categories'].includes(p.get('m'))) state.mode = p.get('m');
@@ -1226,10 +1204,11 @@
 
   // ---------- boot ----------
   async function boot() {
+    // Dark by default (whatever the OS setting); a theme the user picked with
+    // the toggle is remembered in this browser.
     let theme = 'dark';
     try {
-      theme = localStorage.getItem('heat-theme') ||
-        (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      if (localStorage.getItem('heat-theme') === 'light') theme = 'light';
     } catch (e) { /* storage unavailable */ }
     state.theme = theme;
     document.documentElement.dataset.theme = theme;
